@@ -1882,6 +1882,15 @@ void R_AddLightSurfaces( void ) {
 			}
 			// touch the surface so it won't get purged
 			R_TouchVertexCache( light->frustumTris->ambientCache );
+
+			// without an index cache GLES uploads the indexes mid-frame, which stalls Adreno on the GPU
+			srfTriangles_t *frustumTris = light->frustumTris;
+			if ( frustumTris->indexCache == NULL && r_useIndexBuffers.GetBool() && frustumTris->numIndexes > 0 ) {
+				vertexCache.Alloc( frustumTris->indexes, frustumTris->numIndexes * sizeof( frustumTris->indexes[0] ), &frustumTris->indexCache, true );
+			}
+			if ( frustumTris->indexCache != NULL ) {
+				R_TouchVertexCache( frustumTris->indexCache );
+			}
 		}
 
 		// Optimized prelight shadows are added after model interactions have
